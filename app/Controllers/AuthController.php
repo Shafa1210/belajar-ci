@@ -30,14 +30,14 @@ class AuthController extends BaseController
         $dataUser = $this->userModel ->where(['username' => $username])->first();
 
         // $dataUser = [
-        //     'username' => 'Awi', 
+        //     'username' => 'Afa', 
         //     'password' => '202cb962ac59075b964b07152d234b70', 
         //     'role' => 'admin', 
-        //     'email' => 'awiawi@gmail.com'
+        //     'email' => 'afa@gmail.com'
         //     ];
 
         if ($dataUser) {
-	        if (password_verify($password, $dataUser['password'])) {
+            if (password_verify($password, $dataUser['password'])) {
                 session()->set([
                     'username' => $dataUser['username'],
                     'role' => $dataUser['role'],
@@ -70,5 +70,12 @@ class AuthController extends BaseController
     {
     session()->destroy();
     return redirect()->to('login');
+    }
+
+    // PERBAIKAN HANYA DI BAGIAN INI (MENAMBAHKAN , $data)
+    public function profile()
+    {
+        $data['user'] = session()->get();
+        return view('user/profile', $data); // <--- Sekarang $data sudah dikirim ke view
     }
 }

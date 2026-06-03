@@ -4,17 +4,18 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use CodeIgniter\HTTP\ResponseInterface;
+
 use App\Models\ProductModel;
+use Dompdf\Dompdf;
 
 class ProdukController extends BaseController
 {
-    // 1. DAFTARKAN HELPER FORM SECARA RESMI DI SINI
-    protected $helpers = ['form', 'url'];
     protected $productModel; 
-    
-    public function __construct()
+
+    function __construct()
     {
         $this->productModel = new ProductModel();
+        helper('form');
     }
 
     public function index()
@@ -26,27 +27,28 @@ class ProdukController extends BaseController
 
     public function create()
     {
-        $dataFoto = $this->request->getFile('foto');
+    $dataFoto = $this->request->getFile('foto');
 
-        $dataForm = [
-            'nama' => $this->request->getPost('nama'),
-            'harga' => $this->request->getPost('harga'),
-            'jumlah' => $this->request->getPost('jumlah') 
-        ];
+    $dataForm = [
+        'nama' => $this->request->getPost('nama'),
+        'harga' => $this->request->getPost('harga'),
+        'jumlah' => $this->request->getPost('jumlah') 
+    ];
 
-        if ($dataFoto && $dataFoto->isValid() && !$dataFoto->hasMoved()) {
-            $fileName = $dataFoto->getRandomName(); 
-            $dataFoto->move('img/', $fileName);
-            
-            $dataForm['foto'] = $fileName;
-        }
+    if ($dataFoto->isValid()) {
+        $fileName = $dataFoto->getRandomName(); 
+        $dataFoto->move('img/', $fileName);
+        
+        $dataForm['foto'] = $fileName;
+    }
 
-        $this->productModel->insert($dataForm);
+    $this->productModel->insert($dataForm);
 
-        return redirect()->to(base_url('produk'))->with('success', 'Data Berhasil Ditambah');
-    } 
-public function edit($id)
-{
+    return redirect('produk')->with('success', 'Data Berhasil Ditambah');
+    }
+
+    public function edit($id)
+    {
     $dataProduk = $this->productModel->find($id);
 
     $dataForm = [
@@ -69,17 +71,49 @@ public function edit($id)
             $dataForm['foto'] = $fileName;
         }
     }
-
+    
     $this->productModel->update($id, $dataForm);
 
     return redirect('produk')->with('success', 'Data Berhasil Diubah');
 }
 
-public function delete($id)
-{
+    public function delete($id)
+    {
     $dataProduk = $this->productModel->find($id);
     $this->productModel->delete($id);
 
     return redirect('produk')->with('success', 'Data Berhasil Dihapus');
+    }
+
+    // HANYA MENAMBAHKAN FUNGSI DOWNLOAD DI PALING BAWAH
+    public function download()
+{
+    // Ambil data produk dari database
+    $products = $this->productModel->findAll();
+
+    // Render view menjadi HTML
+    $html = view('produk/download_pdf', [
+        'products' => $products
+    ]);
+
+    // Nama file PDF
+    $filename = date('Y-m-d-H-i-s') . '-produk.pdf';
+
+    // Inisialisasi Dompdf
+    $dompdf = new Dompdf();
+
+    // Load HTML ke Dompdf
+    $dompdf->loadHtml($html);
+
+    // Setting ukuran kertas dan orientasi
+    $dompdf->setPaper('A4', 'portrait');
+
+    // Generate PDF
+    $dompdf->render();
+
+    // Download / tampilkan PDF
+    $dompdf->stream($filename, [
+        'Attachment' => true
+    ]);
 }
 }
