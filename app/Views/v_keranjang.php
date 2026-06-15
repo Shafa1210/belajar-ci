@@ -1,9 +1,5 @@
 <?= $this->extend('layout') ?>
 <?= $this->section('content') ?>
-<?= d($items)?>
-<?= $this->endSection() ?>
-<?= $this->extend('layout') ?>
-<?= $this->section('content') ?>
 <?php
 if (session()->getFlashData('success')) {
 ?>
@@ -40,7 +36,7 @@ if (session()->getFlashData('success')) {
                     <td><input type="number" min="1" name="qty<?php echo $i++ ?>" class="form-control" value="<?php echo $item['qty'] ?>"></td>
                     <td><?php echo number_to_currency($item['subtotal'], 'IDR') ?></td>
                     <td>
-                        <a href="<?php echo base_url('keranjang/delete/' . $item['rowid'] . '') ?>" class="btn btn-danger"><i class="bi bi-trash"></i></a>
+                    <a href="<?php echo base_url('keranjang/delete/' . $item['rowid'] . '') ?>" class="btn btn-danger"><i class="bi bi-trash"></i></a>
                     </td>
                 </tr>
         <?php
@@ -49,11 +45,15 @@ if (session()->getFlashData('success')) {
         ?>
     </tbody>
 </table> 
+<!-- End Table with stripped rows -->
 <div class="alert alert-info">
     <?php echo "Total = " . number_to_currency($total, 'IDR') ?>
 </div>
-
 <button type="submit" class="btn btn-primary">Perbarui Keranjang</button>
- <a class="btn btn-warning" href="<?php echo base_url() ?>keranjang/clear">Kosongkan Keranjang</a>
+<a class="btn btn-warning" href="<?php echo base_url() ?>keranjang/clear">Kosongkan Keranjang</a>
+ 
+<?php if (!empty($items)) : ?>
+    <a class="btn btn-success" href="<?php echo base_url() ?>checkout">Selesai Belanja</a>
+<?php endif; ?>
 <?php echo form_close() ?>
 <?= $this->endSection() ?>

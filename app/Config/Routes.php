@@ -6,21 +6,23 @@ use CodeIgniter\Router\RouteCollection;
  * @var RouteCollection $routes
  */
 
-// Halaman Utama (Home) - Memerlukan Login
 $routes->get('/', 'Home::index', ['filter' => 'auth']);
 
-// Autentikasi (Login & Logout)
 $routes->get('login', 'AuthController::login');
 $routes->post('login', 'AuthController::login');
 $routes->get('logout', 'AuthController::logout');
 
-// Group Route untuk Fitur Keranjang / Transaksi - Memerlukan Login
-$routes->group('keranjang', ['filter' => 'auth'], function ($routes) {
-    $routes->get('', 'TransaksiController::index');
-    $routes->post('', 'TransaksiController::cart_add');
-    $routes->post('edit', 'TransaksiController::cart_edit');
-    $routes->get('delete/(:any)', 'TransaksiController::cart_delete/$1');
-    $routes->get('clear', 'TransaksiController::cart_clear');
+// --- PERBAIKAN RUTE PROFILE ---
+// Mengarah ke Controller User dan fungsi profile sesuai file User.php kamu
+$routes->get('profile', 'User::profile', ['filter' => 'auth']);
+
+
+$routes->group('produk', ['filter' => 'auth'], function ($routes) { 
+    $routes->get('', 'ProdukController::index');
+    $routes->post('', 'ProdukController::create');
+    $routes->post('edit/(:any)', 'ProdukController::edit/$1');
+    $routes->get('delete/(:any)', 'ProdukController::delete/$1');
+    $routes->get('download', 'ProdukController::download');
 });
 
 $routes->group('keranjang', ['filter' => 'auth'], function ($routes) {
@@ -31,8 +33,10 @@ $routes->group('keranjang', ['filter' => 'auth'], function ($routes) {
     $routes->get('clear', 'TransaksiController::cart_clear');
 });
 
-$routes->get('produk', 'ProdukController::index', ['filter' => 'auth']);
-$routes->get('produk/download', 'ProdukController::download', ['filter' => 'auth']); // Jalur download yang baru ditambahkan
+// Catatan: Duplikasi rute keranjang yang berlebih sudah dihapus agar rapi
+$routes->get('checkout', 'TransaksiController::checkout', ['filter' => 'auth']);
+$routes->post('buy', 'TransaksiController::buy', ['filter' => 'auth']);
 
-$routes->get('keranjang', 'TransaksiController::index', ['filter' => 'auth']);
-$routes->get('profile', 'AuthController::profile', ['filter' => 'auth']);
+$routes->get('ajax/destinations', 'TransaksiController::destinations', ['filter' => 'auth']);
+// Disamakan dengan fungsi di TransaksiController yang menggunakan "costs"
+$routes->get('ajax/costs', 'TransaksiController::costs', ['filter' => 'auth']);
