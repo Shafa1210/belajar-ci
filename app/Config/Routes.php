@@ -36,7 +36,11 @@ $routes->group('keranjang', ['filter' => 'auth'], function ($routes) {
 // Catatan: Duplikasi rute keranjang yang berlebih sudah dihapus agar rapi
 $routes->get('checkout', 'TransaksiController::checkout', ['filter' => 'auth']);
 $routes->post('buy', 'TransaksiController::buy', ['filter' => 'auth']);
+$routes->get('history', 'TransaksiController::history', ['filter' => 'auth']);
 
 $routes->get('ajax/destinations', 'TransaksiController::destinations', ['filter' => 'auth']);
 // Disamakan dengan fungsi di TransaksiController yang menggunakan "costs"
 $routes->get('ajax/costs', 'TransaksiController::costs', ['filter' => 'auth']);
+
+$routes->get('api/products', 'ProdukController::apiIndex');
+$routes->get('api/transactions', 'Api\TransaksiController::index');
